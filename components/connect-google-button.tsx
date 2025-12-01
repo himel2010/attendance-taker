@@ -17,7 +17,7 @@ export function ConnectGoogleButton({ isConnected }: { isConnected: boolean }) {
     // Build OAuth URL
     const params = new URLSearchParams({
       client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!,
-      redirect_uri: `${window.location.origin}/api/auth/google/connect`,
+      redirect_uri: `http://localhost:3000/api/auth/google/connect`,
       response_type: "code",
       scope: scopes.join(" "),
       access_type: "offline",

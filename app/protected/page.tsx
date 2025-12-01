@@ -2,6 +2,7 @@ import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { Suspense } from "react"
 import { ConnectGoogleButton } from "@/components/connect-google-button"
+import AddToSheet from "./AddToSheet"
 
 async function UserDetails() {
   const supabase = await createClient()
@@ -29,6 +30,13 @@ async function UserDetails() {
       <div className="border rounded-lg p-4">
         <h2 className="text-lg font-semibold mb-2">Google Sheets Access</h2>
         <ConnectGoogleButton isConnected={isGoogleConnected} />
+        // Add this after the ConnectGoogleButton
+        {isGoogleConnected && (
+          <div className="border rounded-lg p-4 mt-4">
+            <h2 className="text-lg font-semibold mb-2">Test Sheet Write</h2>
+            <AddToSheet />
+          </div>
+        )}
       </div>
     </div>
   )
