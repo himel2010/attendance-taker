@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { Suspense } from "react"
-import { LogoutButton } from "@/components/logout-button"
+import { ConnectGoogleButton } from "@/components/connect-google-button"
 
 async function UserDetails() {
   const supabase = await createClient()
@@ -11,22 +11,33 @@ async function UserDetails() {
     redirect("/auth/login")
   }
 
-  const user = data.user.user_metadata
-  return <div>{user.name}</div>
+  // Check if user has connected Google
+  const { data: tokenData } = await supabase
+    .from("user_google_tokens")
+    .select("user_id")
+    .eq("user_id", data.user.id)
+    .single()
+
+  const isGoogleConnected = !!tokenData
+
+  return (
+    <div className="flex flex-col gap-4">
+      <h1 className="text-2xl font-bold">
+        Welcome, {data.user.user_metadata.name}!
+      </h1>
+
+      <div className="border rounded-lg p-4">
+        <h2 className="text-lg font-semibold mb-2">Google Sheets Access</h2>
+        <ConnectGoogleButton isConnected={isGoogleConnected} />
+      </div>
+    </div>
+  )
 }
 
 export default function ProtectedPage() {
   return (
-    <div className="w-full h-full flex flex-col justify-end p-3">
-      <div className="flex justify-end items-center">
-        <LogoutButton />
-      </div>
-
-      <div className="flex justify-center items-center">
-        <Suspense fallback={<div>Loading user...</div>}>
-          <UserDetails />
-        </Suspense>
-      </div>
-    </div>
+    <Suspense fallback={<div>Loading...</div>}>
+      <UserDetails />
+    </Suspense>
   )
 }
