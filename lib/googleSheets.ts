@@ -76,6 +76,7 @@ export async function appendToSheet(
     requestBody: {
       values: [values],
     },
+    insertDataOption: "INSERT_ROWS",
   })
 
   return response.data
@@ -94,5 +95,73 @@ export async function getSheetMetadata(userId: string, sheetId: string) {
   return {
     title: response.data.properties?.title,
     sheetId: response.data.spreadsheetId,
+  }
+}
+
+export async function readAllInfo(userId: string, sheetId: string) {
+  console.log("here")
+  const sheets = await getGoogleSheetsClient(userId)
+  const date = new Date()
+  console.log(date.getDate())
+  const read = await sheets.spreadsheets.values.get({
+    spreadsheetId: sheetId,
+    range: `T27!E${5 + date.getDate()}:Z${5 + date.getDate()}`, // row 5 for example
+  })
+  console.log(read.data)
+}
+
+export async function markAttendance(
+  userId: string,
+  sheetId: string,
+  st: string,
+  student: string,
+  id: string
+) {
+  const sheets = await getGoogleSheetsClient(userId)
+  const date = new Date()
+  const row = date.getDate() + 5
+
+  const read = await sheets.spreadsheets.values.get({
+    spreadsheetId: sheetId,
+    range: `${st}!E${row}:Z${row}`,
+  })
+
+  const existingValues = read.data.values?.[0] || []
+
+  // Check for duplicates (case-insensitive for names, exact for IDs)
+  const studentLower = student.toLowerCase().trim()
+  const idTrimmed = id.trim()
+  let i = 0
+  outer: for (; i < existingValues.length; i += 2) {
+    const existingStudent = existingValues[i]?.toString()
+
+    if (existingValues[i]?.toString() === "") {
+      break outer
+    }
+
+    if (existingStudent.includes(student) || existingStudent.includes(id)) {
+      return {
+        success: false,
+        message: "Student already marked present",
+        // duplicate: existingStudent === studentLower ? "name" : "id",
+      }
+    }
+  }
+  const nextColumnIndex = 4 + i // 4 = column E (0-indexed: A=0, B=1, C=2, D=3, E=4)
+  const nextColumn = String.fromCharCode(65 + nextColumnIndex)
+  const cell = `${st}!${nextColumn}${row}`
+
+  const write = sheets.spreadsheets.values.update({
+    spreadsheetId: sheetId,
+    range: cell, // <-- specific cell
+    valueInputOption: "USER_ENTERED",
+    requestBody: {
+      values: [[`${student}-${id}`]],
+    },
+  })
+
+  return {
+    success: true,
+    message: "Attendance marked successfully",
   }
 }

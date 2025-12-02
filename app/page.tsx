@@ -2,6 +2,8 @@ import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { Suspense } from "react"
 import { ConnectGoogleButton } from "@/components/connect-google-button"
+import AddToSheet from "@/components/AddToSheet"
+import { ThemeSwitcher } from "@/components/theme-switcher"
 
 async function UserDetails() {
   const supabase = await createClient()
@@ -18,18 +20,18 @@ async function UserDetails() {
     .eq("user_id", data.user.id)
     .single()
 
+  const user = data?.user?.user_metadata
+
   const isGoogleConnected = !!tokenData
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">
-        Welcome, {data.user.user_metadata.name}!
-      </h1>
+    <div className="flex flex-col justify justify-center items-center gap-4 p-5">
+      <h1 className="text-2xl font-bold">Welcome, {user.name}!</h1>
 
-      <div className="border rounded-lg p-4">
-        <h2 className="text-lg font-semibold mb-2">Google Sheets Access</h2>
-        <ConnectGoogleButton isConnected={isGoogleConnected} />
-      </div>
+      <h2 className="text-lg font-semibold mb-2">Google Sheets Access</h2>
+      <ConnectGoogleButton isConnected={isGoogleConnected} />
+      {isGoogleConnected && <AddToSheet />}
+      <ThemeSwitcher />
     </div>
   )
 }

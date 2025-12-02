@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server"
-import { appendToSheet } from "@/lib/googleSheets"
+import { readAllInfo } from "@/lib/googleSheets"
 import { NextResponse } from "next/server"
 
 export async function POST(request: Request) {
@@ -19,10 +19,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Sheet ID required" }, { status: 400 })
     }
 
-    // Test writing a row
-    const testData = ["Hallo", "12345", new Date().toISOString()]
-
-    const result = await appendToSheet(user.id, sheetId, testData)
+    const result = await readAllInfo(user.id, sheetId)
 
     return NextResponse.json({
       success: true,
