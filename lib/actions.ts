@@ -1,5 +1,6 @@
 "use server"
 
+import { getSheetID } from "@/app/protected/actions"
 import { createClient } from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
 
@@ -18,5 +19,32 @@ export const signInWithGoogle = async () => {
   }
   if (error) {
     console.log(error)
+  }
+}
+
+export const storeSTInfo = async (initial: string, sheet: string) => {
+  const supabase = await createClient()
+  const { data, error } = await supabase.auth.getUser()
+  if (!data || error) return
+
+  const response = await supabase.from("ta_sheet_mappings").upsert([
+    {
+      user_id: data?.user?.id,
+      st_initial: initial,
+      sheet_id: getSheetID(sheet),
+    },
+  ])
+
+  if (!response.error) {
+    return {
+      success: true,
+      message: `${initial}'s own link is stored`,
+    }
+  } else {
+    console.log(response.error)
+    return {
+      success: false,
+      message: "Error storing info",
+    }
   }
 }

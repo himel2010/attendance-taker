@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server"
 import { Suspense } from "react"
 import { ConnectGoogleButton } from "@/components/connect-google-button"
 import AddToSheet from "./AddToSheet"
-
+import { Spinner } from "@/components/ui/spinner"
 
 async function UserDetails() {
   const supabase = await createClient()
@@ -31,14 +31,19 @@ async function UserDetails() {
       <h2 className="text-lg font-semibold mb-2">Google Sheets Access</h2>
       <ConnectGoogleButton isConnected={isGoogleConnected} />
       {isGoogleConnected && <AddToSheet />}
-      
     </div>
   )
 }
 
 export default function ProtectedPage() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense
+      fallback={
+        <div>
+          <Spinner />
+        </div>
+      }
+    >
       <UserDetails />
     </Suspense>
   )

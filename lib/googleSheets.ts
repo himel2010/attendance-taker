@@ -132,7 +132,8 @@ export async function markAttendance(
   const studentLower = student.toLowerCase().trim()
   const idTrimmed = id.trim()
   let i = 0
-  outer: for (; i < existingValues.length; i += 2) {
+  console.log(existingValues)
+  outer: for (; i < existingValues.length; i += 1) {
     const existingStudent = existingValues[i]?.toString()
 
     if (existingValues[i]?.toString() === "") {
@@ -150,6 +151,9 @@ export async function markAttendance(
   const nextColumnIndex = 4 + i // 4 = column E (0-indexed: A=0, B=1, C=2, D=3, E=4)
   const nextColumn = String.fromCharCode(65 + nextColumnIndex)
   const cell = `${st}!${nextColumn}${row}`
+  console.log(
+    `Inserting ${student}-${id} at columns ${nextColumn} because i = ${i}`
+  )
 
   const write = sheets.spreadsheets.values.update({
     spreadsheetId: sheetId,

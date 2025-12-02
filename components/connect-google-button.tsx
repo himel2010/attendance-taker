@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { Spinner } from "./ui/spinner"
 
 export function ConnectGoogleButton({ isConnected }: { isConnected: boolean }) {
   const [loading, setLoading] = useState(false)
@@ -51,7 +52,7 @@ export function ConnectGoogleButton({ isConnected }: { isConnected: boolean }) {
       disabled={loading}
       className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
     >
-      {loading ? "Connecting..." : "Connect Google Sheets"}
+      {loading ? <Spinner /> : "Connect Google Sheets"}
     </button>
   )
 }
