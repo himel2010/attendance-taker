@@ -1,6 +1,16 @@
 import { google } from "googleapis"
 import { createServiceClient } from "@/lib/supabase/service"
 
+function getBDDate() {
+  const now = new Date()
+  // Convert to Dhaka timezone (Asia/Dhaka)
+  const dhakaTime = new Date(
+    now.toLocaleString("en-US", {
+      timeZone: "Asia/Dhaka",
+    })
+  )
+  return dhakaTime.getDate()
+}
 /**
  * Gets OAuth2 client configured with user's tokens
  */
@@ -127,8 +137,8 @@ export async function markAttendance(
   id: string
 ) {
   const sheets = await getGoogleSheetsClient(userId)
-  const date = new Date()
-  const row = date.getDate() + 5
+
+  const row = getBDDate() + 5
 
   const read = await sheets.spreadsheets.values.get({
     spreadsheetId: sheetId,
