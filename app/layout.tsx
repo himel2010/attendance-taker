@@ -4,8 +4,8 @@ import { ThemeProvider } from "next-themes"
 import "./globals.css"
 import Navbar from "@/components/Navbar"
 
-const defaultUrl = process.env.VERCEL_URL
-  ? `https://${process.env.VERCEL_URL}`
+const defaultUrl = process.env.PRODUCTION_LINK
+  ? `${process.env.PRODUCTION_LINK}`
   : "http://localhost:3000"
 
 export const metadata: Metadata = {
