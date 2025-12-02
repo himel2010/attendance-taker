@@ -30,27 +30,34 @@ export async function POST(request: Request) {
       )
     }
 
-    const { data } = await supabase
+    const { data: mappingData, error: mappingError } = await supabase
       .from("ta_sheet_mappings")
       .select("user_id")
       .eq("st_initial", st)
       .eq("sheet_id", sheetId)
+      .single() // Use .single() instead of accessing array
 
+    if (mappingError || !mappingData) {
+      console.error("Mapping lookup error:", mappingError)
+      return NextResponse.json(
+        {
+          success: false,
+          error: "TA mapping not found. Please check the QR code.",
+        },
+        { status: 404 }
+      )
+    }
+
+    console.log("Found TA user_id:", mappingData.user_id)
+
+    // Mark attendance using TA's credentials
     const result = await markAttendance(
-      data?.[0].user_id,
+      mappingData.user_id,
       sheetId,
       st,
       student,
       id
     )
-
-    if (result.success === false) {
-      return NextResponse.json({
-        success: false,
-        message: "Student Already Exists",
-        result,
-      })
-    }
 
     return NextResponse.json({
       success: true,

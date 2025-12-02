@@ -5,10 +5,13 @@ import { ConnectGoogleButton } from "@/components/connect-google-button"
 import AddToSheet from "@/components/AddToSheet"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 import { Spinner } from "@/components/ui/spinner"
-import GenerateQRCode from "@/components/GenerateQRCode"
+
 import { Toaster } from "sonner"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+
+import ReactDOM from "react-dom"
+import { QRCodeSVG } from "qrcode.react"
 
 async function UserDetails() {
   const supabase = await createClient()
@@ -34,6 +37,10 @@ async function UserDetails() {
     .select("*")
     .eq("user_id", data.user.id)
   console.log(st)
+  const baseUrl = process.env.PRODUCTION_LINK
+    ? process.env.PRODUCTION_LINK
+    : "http:localhost:3000/"
+  const attendanceUrl = `${baseUrl}attend?sheet=${st.data?.[0].sheet_id}&st=${st.data?.[0].st_initial}`
 
   return (
     <div className="flex flex-col justify justify-center items-center gap-4 p-5">
@@ -46,7 +53,21 @@ async function UserDetails() {
       ) : (
         <>
           <ConnectGoogleButton isConnected={isGoogleConnected} />
-          {isGoogleConnected && <AddToSheet />}
+          {isGoogleConnected && (
+            <div className="relative bg-white p-4 rounded-lg">
+              <QRCodeSVG
+                id="qr-code-svg"
+                value={attendanceUrl}
+                size={256}
+                level="H" // High error correction to allow for logo overlay
+                includeMargin={true}
+              />
+              {/* ST Initial Overlay */}
+              <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white px-3 py-2 font-black text-2xl">
+                {st.data?.[0].st_initial}
+              </div>
+            </div>
+          )}
         </>
       )}
 

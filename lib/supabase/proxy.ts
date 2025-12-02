@@ -47,6 +47,13 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims()
   const user = data?.claims
 
+  if (request.nextUrl.pathname.startsWith("/attend")) {
+    return supabaseResponse
+  }
+  if (request.nextUrl.pathname.startsWith("/api/mark-attendance")) {
+    return supabaseResponse
+  }
+
   if (
     request.nextUrl.pathname !== "/" &&
     !user &&

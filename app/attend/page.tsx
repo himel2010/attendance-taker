@@ -88,7 +88,7 @@ const Attend = () => {
 
   return (
     <Suspense fallback="">
-      <div className="w-full">
+      <div className="w-full h-screen flex justify-center items-center">
         {student === null ? (
           <div className="w-full max-w-3xl">
             <form onSubmit={handleSubmit}>
