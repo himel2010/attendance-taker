@@ -20,6 +20,7 @@ export async function POST(request: Request) {
     }
 
     const result = await readAllInfo(user.id, sheetId)
+    
 
     return NextResponse.json({
       success: true,

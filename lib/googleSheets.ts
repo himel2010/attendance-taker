@@ -1,11 +1,14 @@
 import { google } from "googleapis"
-import { createClient } from "@/lib/supabase/server"
+import { createServiceClient } from "@/lib/supabase/service"
 
 /**
  * Gets OAuth2 client configured with user's tokens
  */
 export async function getGoogleSheetsClient(userId: string) {
-  const supabase = await createClient()
+  // Use service role client to bypass RLS
+  const supabase = createServiceClient()
+
+  console.log("Looking up tokens for user:", userId)
 
   // Fetch user's Google tokens from database
   const { data: tokenData, error } = await supabase
@@ -14,7 +17,10 @@ export async function getGoogleSheetsClient(userId: string) {
     .eq("user_id", userId)
     .single()
 
+  console.log("Token lookup result:", { tokenData, error })
+
   if (error || !tokenData) {
+    console.error("Token lookup failed:", error)
     throw new Error(
       "No Google tokens found. Please reconnect your Google account."
     )
@@ -23,6 +29,12 @@ export async function getGoogleSheetsClient(userId: string) {
   // Check if token is expired
   const now = new Date()
   const expiresAt = new Date(tokenData.expires_at)
+
+  console.log("Token expiry check:", {
+    now,
+    expiresAt,
+    expired: now >= expiresAt,
+  })
 
   // Create OAuth2 client
   const oauth2Client = new google.auth.OAuth2(
@@ -39,6 +51,7 @@ export async function getGoogleSheetsClient(userId: string) {
 
   // If token is expired, refresh it
   if (now >= expiresAt) {
+    console.log("Refreshing expired token...")
     const { credentials } = await oauth2Client.refreshAccessToken()
 
     // Update tokens in database
@@ -52,6 +65,7 @@ export async function getGoogleSheetsClient(userId: string) {
       .eq("user_id", userId)
 
     oauth2Client.setCredentials(credentials)
+    console.log("Token refreshed successfully")
   }
 
   // Return sheets API client
@@ -59,9 +73,7 @@ export async function getGoogleSheetsClient(userId: string) {
   return sheets
 }
 
-/**
- * Append a row to a Google Sheet
- */
+// Rest of your functions remain the same...
 export async function appendToSheet(
   userId: string,
   sheetId: string,
@@ -71,7 +83,7 @@ export async function appendToSheet(
 
   const response = await sheets.spreadsheets.values.append({
     spreadsheetId: sheetId,
-    range: "Sheet1!A:Z", // Adjust as needed
+    range: "Sheet1!A:Z",
     valueInputOption: "USER_ENTERED",
     requestBody: {
       values: [values],
@@ -82,9 +94,6 @@ export async function appendToSheet(
   return response.data
 }
 
-/**
- * Get sheet metadata (title, etc.)
- */
 export async function getSheetMetadata(userId: string, sheetId: string) {
   const sheets = await getGoogleSheetsClient(userId)
 
@@ -99,15 +108,15 @@ export async function getSheetMetadata(userId: string, sheetId: string) {
 }
 
 export async function readAllInfo(userId: string, sheetId: string) {
-  console.log("here")
+  console.log("Reading all info")
   const sheets = await getGoogleSheetsClient(userId)
   const date = new Date()
-  console.log(date.getDate())
+  console.log("Date:", date.getDate())
   const read = await sheets.spreadsheets.values.get({
     spreadsheetId: sheetId,
-    range: `T27!E${5 + date.getDate()}:Z${5 + date.getDate()}`, // row 5 for example
+    range: `T27!E${5 + date.getDate()}:Z${5 + date.getDate()}`,
   })
-  console.log(read.data)
+  console.log("Read data:", read.data)
 }
 
 export async function markAttendance(
@@ -128,11 +137,10 @@ export async function markAttendance(
 
   const existingValues = read.data.values?.[0] || []
 
-  // Check for duplicates (case-insensitive for names, exact for IDs)
-  const studentLower = student.toLowerCase().trim()
-  const idTrimmed = id.trim()
+  console.log("Existing values:", existingValues)
+
   let i = 0
-  outer: for (; i < existingValues.length; i += 2) {
+  outer: for (; i < existingValues.length; i += 1) {
     const existingStudent = existingValues[i]?.toString()
 
     if (existingValues[i]?.toString() === "") {
@@ -143,17 +151,19 @@ export async function markAttendance(
       return {
         success: false,
         message: "Student already marked present",
-        // duplicate: existingStudent === studentLower ? "name" : "id",
       }
     }
   }
-  const nextColumnIndex = 4 + i // 4 = column E (0-indexed: A=0, B=1, C=2, D=3, E=4)
+
+  const nextColumnIndex = 4 + i
   const nextColumn = String.fromCharCode(65 + nextColumnIndex)
   const cell = `${st}!${nextColumn}${row}`
 
-  const write = sheets.spreadsheets.values.update({
+  console.log(`Inserting ${student}-${id} at column ${nextColumn} (i=${i})`)
+
+  await sheets.spreadsheets.values.update({
     spreadsheetId: sheetId,
-    range: cell, // <-- specific cell
+    range: cell,
     valueInputOption: "USER_ENTERED",
     requestBody: {
       values: [[`${student}-${id}`]],
