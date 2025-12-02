@@ -23,7 +23,7 @@ import { useSearchParams } from "next/navigation"
 
 import React, { FormEvent, Suspense, useEffect, useState } from "react"
 
-const Attend = () => {
+const AttendContent = () => {
   const searchParams = useSearchParams()
   const st = searchParams.get("st")
   const sheet = searchParams.get("sheet")
@@ -87,61 +87,72 @@ const Attend = () => {
   }
 
   return (
-    <Suspense fallback={<div>"Hello</div>}>
-      <div className="w-full h-screen flex justify-center items-center">
-        {student === null ? (
-          <div className="w-full max-w-3xl">
-            <form onSubmit={handleSubmit}>
-              <FieldSet>
-                <FieldLegend>Mark your attendance for {st}</FieldLegend>
+    <div className="w-full h-screen flex justify-center items-center">
+      {student === null ? (
+        <div className="w-full max-w-3xl">
+          <form onSubmit={handleSubmit}>
+            <FieldSet>
+              <FieldLegend>Mark your attendance for {st}</FieldLegend>
+
+              <FieldSeparator />
+              <FieldGroup>
+                <Field orientation="responsive">
+                  <FieldContent>
+                    <FieldLabel htmlFor="name">Name</FieldLabel>
+                  </FieldContent>
+                  <Input
+                    id="name"
+                    name="name"
+                    placeholder="Enter Name"
+                    required
+                  />
+                </Field>
+                <FieldSeparator />
+                <Field orientation="responsive">
+                  <FieldContent>
+                    <FieldLabel htmlFor="id">StudentID</FieldLabel>
+                  </FieldContent>
+                  <Input
+                    id="id"
+                    name="id"
+                    placeholder="Enter Student ID"
+                    required
+                  />
+                </Field>
 
                 <FieldSeparator />
-                <FieldGroup>
-                  <Field orientation="responsive">
-                    <FieldContent>
-                      <FieldLabel htmlFor="name">Name</FieldLabel>
-                    </FieldContent>
-                    <Input
-                      id="name"
-                      name="name"
-                      placeholder="Enter Name"
-                      required
-                    />
-                  </Field>
-                  <FieldSeparator />
-                  <Field orientation="responsive">
-                    <FieldContent>
-                      <FieldLabel htmlFor="id">StudentID</FieldLabel>
-                    </FieldContent>
-                    <Input
-                      id="id"
-                      name="id"
-                      placeholder="Enter Student ID"
-                      required
-                    />
-                  </Field>
-
-                  <FieldSeparator />
-                  <Field orientation="responsive">
-                    <Button type="submit" disabled={loading}>
-                      {loading ? <Spinner /> : "Submit"}
-                    </Button>
-                  </Field>
-                </FieldGroup>
-              </FieldSet>
-            </form>
-          </div>
-        ) : (
-          <div className="w-screen h-screen flex justify-center items-center text-center">
-            <Card className="w-full max-w-3xl h-full max-h-40 flex flex-col items-center justify-center">
-              <CardContent className="text-3xl">
-                Attendance Marked for {student.name}
-              </CardContent>
-              <CardFooter>Thank you and Good Luck!</CardFooter>
-            </Card>
-          </div>
-        )}
-      </div>
+                <Field orientation="responsive">
+                  <Button type="submit" disabled={loading}>
+                    {loading ? <Spinner /> : "Submit"}
+                  </Button>
+                </Field>
+              </FieldGroup>
+            </FieldSet>
+          </form>
+        </div>
+      ) : (
+        <div className="w-screen h-screen flex justify-center items-center text-center">
+          <Card className="w-full max-w-3xl h-full max-h-40 flex flex-col items-center justify-center">
+            <CardContent className="text-3xl">
+              Attendance Marked for {student.name}
+            </CardContent>
+            <CardFooter>Thank you and Good Luck!</CardFooter>
+          </Card>
+        </div>
+      )}
+    </div>
+  )
+}
+const Attend = () => {
+  return (
+    <Suspense
+      fallback={
+        <div className="w-full flex justify-center items-center p-5 min-h-screen">
+          <Spinner />
+        </div>
+      }
+    >
+      <AttendContent />
     </Suspense>
   )
 }
