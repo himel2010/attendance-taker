@@ -87,7 +87,7 @@ const Attend = () => {
   }
 
   return (
-    <Suspense fallback="">
+    <Suspense fallback={<div>"Hello</div>}>
       <div className="w-full h-screen flex justify-center items-center">
         {student === null ? (
           <div className="w-full max-w-3xl">
