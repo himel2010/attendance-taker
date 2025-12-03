@@ -1,6 +1,28 @@
 import { google } from "googleapis"
 import { createServiceClient } from "@/lib/supabase/service"
 
+//type for cache
+interface CachedClient {
+  client: InstanceType<typeof google.auth.OAuth2>
+  expiresAt: Date
+  tokenExpiresAt: Date
+}
+
+//cache to not refetch ST's token for every attendance mark
+//key = st_ID
+//value = clientinfo
+const cache = new Map<string, CachedClient>()
+
+//clean up cache entries that are not being used every 10 mins (also avoids memory overload)
+setInterval(() => {
+  const now = new Date()
+  for (const [userId, cached] of cache.entries()) {
+    if (cached.expiresAt <= now) {
+      cache.delete(userId)
+    }
+  }
+}, 10 * 60 * 1000) // Run every 10 minutes
+
 function getBDDate() {
   const now = new Date()
   // Convert to Dhaka timezone (Asia/Dhaka)
@@ -15,6 +37,18 @@ function getBDDate() {
  * Gets OAuth2 client configured with user's tokens
  */
 export async function getGoogleSheetsClient(userId: string) {
+  //check first if we already have the cache info
+  const now = new Date()
+
+  const cached_item = cache.get(userId)
+
+  if (cached_item && cached_item.expiresAt > now) {
+    //cached_item found
+    return google.sheets({ version: "v4", auth: cached_item.client })
+  }
+
+  //cached Item not found
+  //have to refetch
   // Use service role client to bypass RLS
   const supabase = createServiceClient()
 
@@ -37,7 +71,7 @@ export async function getGoogleSheetsClient(userId: string) {
   }
 
   // Check if token is expired
-  const now = new Date()
+
   const expiresAt = new Date(tokenData.expires_at)
 
   console.log("Token expiry check:", {
@@ -46,7 +80,7 @@ export async function getGoogleSheetsClient(userId: string) {
     expired: now >= expiresAt,
   })
 
-  // Create OAuth2 client
+  // Create OAuth2 client because
   const oauth2Client = new google.auth.OAuth2(
     process.env.GOOGLE_CLIENT_ID,
     process.env.GOOGLE_CLIENT_SECRET,
@@ -77,6 +111,14 @@ export async function getGoogleSheetsClient(userId: string) {
     oauth2Client.setCredentials(credentials)
     console.log("Token refreshed successfully")
   }
+
+  //update cache with the new info
+
+  cache.set(userId, {
+    client: oauth2Client,
+    expiresAt: new Date(Date.now() + 50 * 60 * 1000), //cached for 50 minutes
+    tokenExpiresAt: expiresAt,
+  })
 
   // Return sheets API client
   const sheets = google.sheets({ version: "v4", auth: oauth2Client })

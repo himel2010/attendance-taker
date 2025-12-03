@@ -2,7 +2,7 @@ import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { Suspense } from "react"
 import { ConnectGoogleButton } from "@/components/connect-google-button"
-import AddToSheet from "@/components/AddToSheet"
+
 import { ThemeSwitcher } from "@/components/theme-switcher"
 import { Spinner } from "@/components/ui/spinner"
 
@@ -10,8 +10,9 @@ import { Toaster } from "sonner"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 
-import ReactDOM from "react-dom"
 import { QRCodeSVG } from "qrcode.react"
+import { LogoutButton } from "@/components/logout-button"
+import QRBox from "@/components/qr-box"
 
 async function UserDetails() {
   const supabase = await createClient()
@@ -54,22 +55,26 @@ async function UserDetails() {
         <>
           <ConnectGoogleButton isConnected={isGoogleConnected} />
           {isGoogleConnected && (
-            <div className="relative bg-white p-4 rounded-lg">
-              <QRCodeSVG
-                id="qr-code-svg"
-                value={attendanceUrl}
-                size={256}
-                level="H" // High error correction to allow for logo overlay
-                includeMargin={true}
-              />
-              {/* ST Initial Overlay */}
-              <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white px-3 py-2 font-black text-2xl">
-                {st.data?.[0].st_initial}
+            <div className="flex flex-col justify-center items-center">
+              <div className="relative bg-[var(--background)] p-4 rounded-lg">
+                <QRBox url={attendanceUrl} label={st.data?.[0].st_initial} />
+              </div>
+              <div className="flex flex-col justify-center items-center gap-5">
+                <div className="border-2 p-2 rounded-md border-[var(--secondary)]">
+                  <p>
+                    <strong>Attendance URL:</strong> {attendanceUrl}
+                  </p>
+                </div>
+
+                <Button>
+                  <Link href="/protected/st-info">Generate new QR Code</Link>
+                </Button>
               </div>
             </div>
           )}
         </>
       )}
+      <LogoutButton />
 
       <ThemeSwitcher />
     </div>

@@ -21,7 +21,7 @@ import {
 
 import { useSearchParams } from "next/navigation"
 
-import React, { FormEvent, Suspense, useEffect, useState } from "react"
+import { FormEvent, Suspense, useEffect, useRef, useState } from "react"
 
 const AttendContent = () => {
   const searchParams = useSearchParams()
@@ -32,14 +32,15 @@ const AttendContent = () => {
     getStoredStudentInfo()
   )
   const [mounted, setMounted] = useState(false)
+  const hasAttemptedMark = useRef(false)
 
   useEffect(() => {
-    if (student && st && sheet) {
-      console.log("Marking Student")
+    if (student && st && sheet && !hasAttemptedMark.current) {
+      hasAttemptedMark.current = true //mark that the attendance has been attempted so we dont recall
       markStudent(student.name, student.id)
     }
     setMounted(true)
-  }, [st, sheet])
+  }, [st, sheet, student])
 
   const markStudent = async (name: string, id: string) => {
     setLoading(true)
@@ -54,6 +55,11 @@ const AttendContent = () => {
           id: id,
         }),
       })
+
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(errorData.error || "Failed to mark attendance")
+      }
       const data = await response.json()
 
       if (data.success) {
@@ -65,6 +71,8 @@ const AttendContent = () => {
       }
     } catch (error) {
       console.log(error)
+      hasAttemptedMark.current = false //allowing retries if failed
+
       throw error
     } finally {
       setLoading(false)
