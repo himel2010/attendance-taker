@@ -26,7 +26,7 @@ const AddToSheet = () => {
       </FieldContent>
 
       <FieldContent>
-        <SaveStudent sheetId={value} />
+        <SaveStudent sheetId={value} st="" />
       </FieldContent>
     </Field>
   )
