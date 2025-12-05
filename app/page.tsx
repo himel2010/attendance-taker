@@ -10,7 +10,6 @@ import { Toaster } from "sonner"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 
-import { QRCodeSVG } from "qrcode.react"
 import { LogoutButton } from "@/components/logout-button"
 import QRBox from "@/components/qr-box"
 

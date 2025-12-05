@@ -5,11 +5,14 @@ import { redirect } from "next/navigation"
 
 export const signInWithGoogle = async () => {
   const provider = "google"
+  const baseUrl = process.env.GOOGLE_REDIRECT_URI
+    ? process.env.GOOGLE_REDIRECT_URI
+    : "http://localhost:3000/"
   const supabase = await createClient()
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
     options: {
-      redirectTo: "https://st-attendance.vercel.app/auth/callback",
+      redirectTo: `${baseUrl}/auth/callback`,
     },
   })
 
