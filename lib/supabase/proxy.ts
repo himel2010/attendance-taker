@@ -50,6 +50,9 @@ export async function updateSession(request: NextRequest) {
   if (request.nextUrl.pathname.startsWith("/attend")) {
     return supabaseResponse
   }
+  if (request.nextUrl.pathname.startsWith("/privacy")) {
+    return supabaseResponse
+  }
   if (request.nextUrl.pathname.startsWith("/api/mark-attendance")) {
     return supabaseResponse
   }
