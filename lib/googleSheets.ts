@@ -44,8 +44,10 @@ export async function getGoogleSheetsClient(userId: string) {
 
   if (cached_item && cached_item.expiresAt > now) {
     //cached_item found
+    console.log("cache found")
     return google.sheets({ version: "v4", auth: cached_item.client })
   }
+  console.log("cache not found")
 
   //cached Item not found
   //have to refetch
@@ -79,19 +81,21 @@ export async function getGoogleSheetsClient(userId: string) {
     expiresAt,
     expired: now >= expiresAt,
   })
-
+  console.log("creating O auth client")
   // Create OAuth2 client because
   const oauth2Client = new google.auth.OAuth2(
     process.env.GOOGLE_CLIENT_ID,
     process.env.GOOGLE_CLIENT_SECRET,
     process.env.GOOGLE_REDIRECT_URI
   )
-
+  console.log("found to find o auth client")
   // Set credentials
   oauth2Client.setCredentials({
     access_token: tokenData.access_token,
     refresh_token: tokenData.refresh_token,
   })
+
+  console.log("set credentials")
 
   // If token is expired, refresh it
   if (now >= expiresAt) {
@@ -120,8 +124,10 @@ export async function getGoogleSheetsClient(userId: string) {
     tokenExpiresAt: expiresAt,
   })
 
+  console.log("updating sheet")
   // Return sheets API client
   const sheets = google.sheets({ version: "v4", auth: oauth2Client })
+  console.log("found sheet")
   return sheets
 }
 
@@ -180,12 +186,16 @@ export async function markAttendance(
 ) {
   const sheets = await getGoogleSheetsClient(userId)
 
+  console.log("got google sheets")
+
   const row = getBDDate() + 5
 
   const read = await sheets.spreadsheets.values.get({
     spreadsheetId: sheetId,
     range: `${st}!E${row}:Z${row}`,
   })
+
+  console.log("read google sheet")
 
   const existingValues = read.data.values?.[0] || []
 

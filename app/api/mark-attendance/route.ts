@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server"
 import { markAttendance } from "@/lib/googleSheets"
 import { NextResponse } from "next/server"
+import { inngest } from "@/lib/inngest/client"
 
 //type for cache
 interface CachedMapping {
@@ -53,6 +54,7 @@ export async function POST(request: Request) {
         { status: 400 }
       )
     }
+    console.log("validation complete")
 
     //check first if the st info is in cache to avoid database call
 
@@ -99,7 +101,19 @@ export async function POST(request: Request) {
     // Mark attendance using TA's credentials
 
     console.log("Marking attendance for user", userId)
-    const result = await markAttendance(userId, sheetId, st, student, id)
+
+    await inngest.send({
+      name: "attendance/mark",
+      data: {
+        userId,
+        sheetId,
+        st,
+        student,
+        id,
+      },
+    })
+
+    // const result = await markAttendance(userId, sheetId, st, student, id)
 
     return NextResponse.json({
       success: true,
