@@ -31,6 +31,10 @@ const GenerateQRCode = () => {
     console.log({ initial, sheet })
     try {
       setLoading(true)
+      if (initial.length != 3) {
+        toast.error("Initial must be 3 characters. Ex: T01")
+        return
+      }
       const response = await storeSTInfo(initial, sheet)
       if (response?.success) {
         toast.success(response.message)

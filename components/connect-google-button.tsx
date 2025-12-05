@@ -16,7 +16,9 @@ export function ConnectGoogleButton({ isConnected }: { isConnected: boolean }) {
       "https://www.googleapis.com/auth/drive.file",
     ]
 
-    const baseUrl = process.env.PRODUCTION_LINK || "http://localhost:3000/"
+    const baseUrl = process.env.PRODUCTION_LINK
+      ? process.env.PRODUCTION_LINK
+      : "http://localhost:3000/"
 
     // Build OAuth URL
     const params = new URLSearchParams({
