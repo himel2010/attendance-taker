@@ -209,7 +209,7 @@ export async function markAttendance(
       break outer
     }
 
-    if (existingStudent.includes(student) || existingStudent.includes(id)) {
+    if (existingStudent.includes(id)) {
       return {
         success: false,
         message: "Student already marked present",
