@@ -53,54 +53,84 @@ async function UserDetails() {
     : null
 
   return (
-    <div className="w-screen h-screen flex flex-col justify justify-center items-center gap-4 p-5">
+    <div className="min-h-screen w-full flex flex-col items-center px-4 py-6 overflow-x-hidden">
       <Toaster position="bottom-right" />
 
-      {!hasSheetMapping && (
-        <Button>
-          <Link href="/protected/st-info">Generate QR Code</Link>
-        </Button>
-      )}
+      {/* Main content wrapper */}
+      <div
+        className="
+  w-full 
+  max-w-sm           /* mobile width */
+  sm:max-w-md        /* tablet width */
+  md:max-w-lg        /* desktop width */
+  lg:max-w-xl        
+  xl:max-w-2xl       /* wide desktop */
+  flex flex-col 
+  items-center 
+  gap-6 
+  mx-auto
+"
+      >
+        {!hasSheetMapping && (
+          <Button className="w-full">
+            <Link href="/protected/st-info" className="w-full text-center">
+              Generate QR Code
+            </Link>
+          </Button>
+        )}
 
-      {hasSheetMapping && !stconnected && (
-        <p className="text-center">
-          Please check back later for when you are confirmed
-          <br />
-          You will be notified through a mail as well as the messenger group
-        </p>
-      )}
+        {hasSheetMapping && !stconnected && (
+          <p className="text-center text-sm leading-5">
+            Please check back later for when you are confirmed.
+            <br />
+            You will be notified by email and in the messenger group.
+          </p>
+        )}
 
-      {hasSheetMapping && stconnected && !isGoogleConnected && (
-        <div className="text-center p-5 gap-4 flex flex-col">
-          <p>Connect google sheets to generate your QR code.</p>
-          <ConnectGoogleButton isConnected={isGoogleConnected} />
-        </div>
-      )}
-
-      {hasSheetMapping && stconnected && isGoogleConnected && attendanceUrl && (
-        <div className="flex flex-col justify-center items-center">
-          <div className="relative bg-[var(--background)] p-4 rounded-lg">
-            <QRBox url={attendanceUrl} label={st.data?.[0]?.st_initial} />
+        {hasSheetMapping && stconnected && !isGoogleConnected && (
+          <div className="w-full flex flex-col items-center text-center gap-4">
+            <p className="text-sm">
+              Connect Google Sheets to generate your QR code.
+            </p>
+            <ConnectGoogleButton isConnected={isGoogleConnected} />
           </div>
-          <div className="flex flex-col justify-center items-center gap-5">
-            <div className="border-2 p-2 rounded-md border-[var(--secondary)]">
-              <p className="text-sm">
-                <strong>Attendance URL:</strong> {attendanceUrl}
-              </p>
-            </div>
-            <div className="flex gap-5">
-              <Button>
-                <Link href="/protected/st-info">Generate new QR Code</Link>
-              </Button>
-              <SaveStudent sheetId={stData?.sheet_id} st={stData?.st_initial} />
-            </div>
-          </div>
-        </div>
-      )}
+        )}
 
-      <LogoutButton />
+        {hasSheetMapping &&
+          stconnected &&
+          isGoogleConnected &&
+          attendanceUrl && (
+            <div className="w-full flex flex-col items-center gap-6">
+              {/* QR Code Box */}
+              <div className="bg-[var(--background)] p-4 rounded-lg w-full max-w-[90vw] flex justify-center">
+                <QRBox url={attendanceUrl} label={stData?.st_initial} />
+              </div>
 
-      <ThemeSwitcher />
+              {/* URL display */}
+              <div className="w-full border p-3 rounded-md border-[var(--secondary)]">
+                <p className="text-sm break-all">
+                  <strong>Attendance URL:</strong> {attendanceUrl}
+                </p>
+              </div>
+
+              {/* Buttons */}
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Button className="w-full">
+                  <Link href="/protected/st-info" className="text-center">
+                    Generate new QR Code
+                  </Link>
+                </Button>
+                <SaveStudent sheetId={stData.sheet_id} st={stData.st_initial} />
+              </div>
+            </div>
+          )}
+      </div>
+
+      {/* Bottom controls */}
+      <div className="mt-10 flex flex-col items-center justify-center gap-4">
+        <LogoutButton />
+        <ThemeSwitcher />
+      </div>
     </div>
   )
 }

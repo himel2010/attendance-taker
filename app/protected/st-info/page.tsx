@@ -51,7 +51,7 @@ const GenerateQRCode = () => {
   }
 
   return (
-    <div className="w-full max-w-3xl p-5">
+    <div className="w-full max-w-3xl p-8">
       <form onSubmit={handleSubmit}>
         <FieldSet>
           <FieldLegend>Generate your QR Code</FieldLegend>
