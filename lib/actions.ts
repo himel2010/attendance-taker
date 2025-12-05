@@ -25,7 +25,11 @@ export const signInWithGoogle = async () => {
   }
 }
 
-export const storeSTInfo = async (initial: string, sheet: string) => {
+export const storeSTInfo = async (
+  initial: string,
+  sheet: string,
+  incoming?: boolean
+) => {
   const supabase = await createClient()
   const { data, error } = await supabase.auth.getUser()
   if (!data || error) return
@@ -35,7 +39,7 @@ export const storeSTInfo = async (initial: string, sheet: string) => {
       user_id: data?.user?.id,
       st_initial: initial,
       sheet_id: getSheetID(sheet),
-      connected: false, //make this true later after verification
+      connected: incoming, //make this always true later after verification
     },
   ])
 

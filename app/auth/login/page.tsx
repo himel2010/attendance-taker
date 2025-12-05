@@ -9,6 +9,7 @@ export default function Page() {
       <div className="w-full max-w-sm">
         {/* <LoginForm /> */}
         <Field>
+          
           <Button variant="outline" onClick={signInWithGoogle}>
             Login With Google
           </Button>

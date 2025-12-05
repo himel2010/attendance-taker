@@ -49,17 +49,15 @@ export async function POST(request: Request) {
       },
     })
 
-    // const result = await markAttendance(user.id, sheetId, st, student, id)
-
     return NextResponse.json({
       success: true,
-      message: "Row added successfully",
+      message: "Student added successfully",
     })
   } catch (err: any) {
     console.error("Sheet write error:", err)
     return NextResponse.json(
       {
-        error: err.message || "Failed to write to sheet",
+        message: err.message || "Failed to write to sheet",
       },
       { status: 500 }
     )

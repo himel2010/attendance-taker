@@ -53,7 +53,7 @@ async function UserDetails() {
     : null
 
   return (
-    <div className="min-h-screen w-full flex flex-col items-center px-4 py-6 overflow-x-hidden">
+    <div className="min-h-screen w-full flex flex-col items-center justify-center px-4 py-6 overflow-x-hidden">
       <Toaster position="bottom-right" />
 
       {/* Main content wrapper */}
@@ -116,7 +116,10 @@ async function UserDetails() {
               {/* Buttons */}
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button className="w-full">
-                  <Link href="/protected/st-info" className="text-center">
+                  <Link
+                    href="/protected/st-info?new=true"
+                    className="text-center"
+                  >
                     Generate new QR Code
                   </Link>
                 </Button>

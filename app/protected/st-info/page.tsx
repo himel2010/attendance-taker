@@ -14,13 +14,15 @@ import {
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { storeSTInfo } from "@/lib/actions"
-import { redirect } from "next/navigation"
+import { redirect, useSearchParams } from "next/navigation"
 
 import React, { useState } from "react"
 
 import { toast } from "sonner"
 
 const GenerateQRCode = () => {
+  const params = useSearchParams()
+  const incoming = params.get("new") === "true"
   const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -35,7 +37,7 @@ const GenerateQRCode = () => {
         toast.error("Initial must be 3 characters. Ex: T01")
         return
       }
-      const response = await storeSTInfo(initial, sheet)
+      const response = await storeSTInfo(initial, sheet, incoming)
       if (response?.success) {
         toast.success(response.message)
         redirect("/")
@@ -44,6 +46,7 @@ const GenerateQRCode = () => {
       }
     } catch (error) {
       console.log(error)
+
       throw error
     } finally {
       setLoading(false)
