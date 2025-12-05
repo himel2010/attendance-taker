@@ -16,10 +16,14 @@ export function ConnectGoogleButton({ isConnected }: { isConnected: boolean }) {
       "https://www.googleapis.com/auth/drive.file",
     ]
 
+    const baseUrl = process.env.NEXT_PUBLIC_PRODUCTION_LINK
+      ? process.env.NEXT_PUBLIC_PRODUCTION_LINK
+      : "http://localhost:3000/"
+
     // Build OAuth URL
     const params = new URLSearchParams({
       client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!,
-      redirect_uri: process.env.GOOGLE_REDIRECT_URI!,
+      redirect_uri: `${baseUrl}api/auth/google/connect`,
       response_type: "code",
       scope: scopes.join(" "),
       access_type: "offline",
