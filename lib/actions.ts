@@ -35,6 +35,7 @@ export const storeSTInfo = async (initial: string, sheet: string) => {
       user_id: data?.user?.id,
       st_initial: initial,
       sheet_id: getSheetID(sheet),
+      connected: false, //make this true later after verification
     },
   ])
 

@@ -6,6 +6,7 @@ import AddToSheet from "./AddToSheet"
 import { Spinner } from "@/components/ui/spinner"
 
 async function UserDetails() {
+  const param = 
   const supabase = await createClient()
   const { data, error } = await supabase.auth.getUser()
 

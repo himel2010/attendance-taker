@@ -8,15 +8,11 @@ export async function GET(request: NextRequest) {
   const error = searchParams.get("error")
 
   if (error) {
-    return NextResponse.redirect(
-      new URL("/protected?error=access_denied", request.url)
-    )
+    return NextResponse.redirect(new URL("/", request.url))
   }
 
   if (!code) {
-    return NextResponse.redirect(
-      new URL("/protected?error=no_code", request.url)
-    )
+    return NextResponse.redirect(new URL("/", request.url))
   }
 
   try {
@@ -62,13 +58,9 @@ export async function GET(request: NextRequest) {
     }
 
     // Redirect back to protected page with success
-    return NextResponse.redirect(
-      new URL("/protected?google_connected=true", request.url)
-    )
+    return NextResponse.redirect(new URL("/", request.url))
   } catch (err) {
     console.error("Error in Google OAuth callback:", err)
-    return NextResponse.redirect(
-      new URL("/protected?error=token_exchange_failed", request.url)
-    )
+    return NextResponse.redirect(new URL("/", request.url))
   }
 }

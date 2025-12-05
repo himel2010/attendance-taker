@@ -28,7 +28,7 @@ export default function QRBox({ url, label }: { url: string; label: string }) {
     <div className="flex flex-col items-center gap-4 ">
       {/* QR Wrapper with overlay */}
       <p className="text-lg font-bold text-[var(--muted)]">
-        Take a screenshot and share your attendance QR code
+        Screenshot and share attendance QR code
       </p>
       <div className="relative bg-[var(--background)] p-4 rounded-lg">
         <QRCodeCanvas

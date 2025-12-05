@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server"
 import { markAttendance, readAllInfo } from "@/lib/googleSheets"
 import { NextResponse } from "next/server"
+import { inngest } from "@/lib/inngest/client"
 
 export async function POST(request: Request) {
   try {
@@ -37,20 +38,22 @@ export async function POST(request: Request) {
       )
     }
 
-    const result = await markAttendance(user.id, sheetId, st, student, id)
+    await inngest.send({
+      name: "attendance/mark",
+      data: {
+        userId: user.id,
+        sheetId,
+        st,
+        student,
+        id,
+      },
+    })
 
-    if (result.success === false) {
-      return NextResponse.json({
-        success: false,
-        message: "Student Already Exists",
-        result,
-      })
-    }
+    // const result = await markAttendance(user.id, sheetId, st, student, id)
 
     return NextResponse.json({
       success: true,
       message: "Row added successfully",
-      result,
     })
   } catch (err: any) {
     console.error("Sheet write error:", err)

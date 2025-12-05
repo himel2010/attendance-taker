@@ -1,20 +1,21 @@
 "use client"
-import React, { useState } from "react"
-import { Input } from "./ui/input"
-import { Field, FieldContent, FieldLabel } from "./ui/field"
+import { useState } from "react"
+
 import { Button } from "./ui/button"
 
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group"
+import { InputGroup, InputGroupInput } from "@/components/ui/input-group"
 import { getSheetID } from "@/app/protected/actions"
 import { Spinner } from "./ui/spinner"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import { toast } from "sonner"
 
-const SaveStudent = ({ sheetId }: { sheetId: string }) => {
+const SaveStudent = ({ sheetId, st }: { sheetId: string; st: string }) => {
   const [loading, setLoading] = useState(false)
-  const [st, setSt] = useState("")
+
   const [student, setStudent] = useState("")
   const [id, setId] = useState("")
   const handleSubmit = async () => {
@@ -37,7 +38,7 @@ const SaveStudent = ({ sheetId }: { sheetId: string }) => {
         }),
       })
       const data = await reponse.json()
-      alert(data.message)
+      toast(data.message)
     } catch (error) {
       console.log(error)
       throw error
@@ -45,33 +46,34 @@ const SaveStudent = ({ sheetId }: { sheetId: string }) => {
       setLoading(false)
     }
   }
+
   return (
-    <div className="grid w-full max-w-sm gap-6">
-      <InputGroup>
-        <InputGroupInput
-          value={st}
-          placeholder="Enter your ST intial"
-          onChange={(e) => setSt(e.target.value)}
-        />
-      </InputGroup>
-      <InputGroup>
-        <InputGroupInput
-          value={student}
-          placeholder="Enter Student Name"
-          onChange={(e) => setStudent(e.target.value)}
-        />
-      </InputGroup>
-      <InputGroup>
-        <InputGroupInput
-          value={id}
-          placeholder="Enter Student ID"
-          onChange={(e) => setId(e.target.value)}
-        />
-      </InputGroup>
-      <Button type="button" onClick={handleSubmit} disabled={loading}>
-        {loading ? <Spinner /> : "Save Student Info"}
-      </Button>
-    </div>
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button>Manually Enter Student</Button>
+      </PopoverTrigger>
+      <PopoverContent>
+        <div className="grid w-full max-w-sm gap-6">
+          <InputGroup>
+            <InputGroupInput
+              value={student}
+              placeholder="Enter Student Name"
+              onChange={(e) => setStudent(e.target.value)}
+            />
+          </InputGroup>
+          <InputGroup>
+            <InputGroupInput
+              value={id}
+              placeholder="Enter Student ID"
+              onChange={(e) => setId(e.target.value)}
+            />
+          </InputGroup>
+          <Button type="button" onClick={handleSubmit} disabled={loading}>
+            {loading ? <Spinner /> : "Save Student Info"}
+          </Button>
+        </div>
+      </PopoverContent>
+    </Popover>
   )
 }
 

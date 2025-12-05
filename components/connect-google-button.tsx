@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { Spinner } from "./ui/spinner"
+import { Button } from "./ui/button"
 
 export function ConnectGoogleButton({ isConnected }: { isConnected: boolean }) {
   const [loading, setLoading] = useState(false)
@@ -15,10 +16,12 @@ export function ConnectGoogleButton({ isConnected }: { isConnected: boolean }) {
       "https://www.googleapis.com/auth/drive.file",
     ]
 
+    const baseUrl = process.env.PRODUCTION || "http://localhost:3000/"
+
     // Build OAuth URL
     const params = new URLSearchParams({
       client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!,
-      redirect_uri: `https://st-attendance.vercel.app/api/auth/google/connect`,
+      redirect_uri: `${baseUrl}api/auth/google/connect`,
       response_type: "code",
       scope: scopes.join(" "),
       access_type: "offline",
@@ -47,12 +50,8 @@ export function ConnectGoogleButton({ isConnected }: { isConnected: boolean }) {
   }
 
   return (
-    <button
-      onClick={handleConnect}
-      disabled={loading}
-      className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
-    >
+    <Button onClick={handleConnect} disabled={loading}>
       {loading ? <Spinner /> : "Connect Google Sheets"}
-    </button>
+    </Button>
   )
 }
