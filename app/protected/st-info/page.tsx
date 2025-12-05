@@ -16,7 +16,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { storeSTInfo } from "@/lib/actions"
 import { redirect, useSearchParams } from "next/navigation"
 
-import React, { useState } from "react"
+import React, { Suspense, useState } from "react"
 
 import { toast } from "sonner"
 
@@ -102,4 +102,10 @@ const GenerateQRCode = () => {
   )
 }
 
-export default GenerateQRCode
+export default function GenerateQRCodeWrapper() {
+  return (
+    <Suspense>
+      <GenerateQRCode />
+    </Suspense>
+  )
+}
