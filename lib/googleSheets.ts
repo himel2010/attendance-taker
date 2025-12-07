@@ -188,7 +188,8 @@ export async function markAttendance(
 
   console.log("got google sheets")
 
-  const row = getBDDate() + 5
+  const today = getBDDate()
+  const row = today + 5 + today / 7
 
   const read = await sheets.spreadsheets.values.get({
     spreadsheetId: sheetId,
