@@ -95,7 +95,7 @@ const AttendContent = () => {
   }
 
   return (
-    <div className="w-full h-screen flex justify-center items-center p-6">
+    <div className="w-full h-screen flex justify-center items-center p-8">
       {student === null ? (
         <div className="w-full max-w-3xl">
           <form onSubmit={handleSubmit}>
