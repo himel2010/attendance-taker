@@ -1,6 +1,6 @@
 # TA Attendance Management System
 
-A streamlined web application for tracking teaching assistant attendance with automated Google Sheets integration.
+A streamlined web application for tracking teaching assistant / student tutor attendance with automated Google Sheets integration.
 
 ## 🚀 Tech Stack
 - **Frontend**: Next.js 16, React 19, TypeScript
